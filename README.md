@@ -14,7 +14,9 @@ npm start
 
 İkinci bir terminalde `npm run worker` çalıştırın. [Kurum girişi](http://127.0.0.1:3610/giris/bakim360) için kullanıcı adı **yonetici**. İlk erişim belgesi Git dışında .bakim klasöründedir. Yönetim bölümünde hesabınızı seçip yeni şifre bağlantısı oluşturun. Bağlantıyı açın ve en az 10 karakterlik şifrenizi belirleyin. Ardından ilk erişim dosyasını güvenle kaldırın. Bu dosyanın ve .env.local dosyasının erişim izinlerini işletim sistemi düzeyinde sınırlandırın.
 
-Geliştirme için üretim sunucusunu durdurup `npm run dev` çalıştırın. İki kip de 127.0.0.1 üzerinde 3610 portunu kullanır. APP_ORIGIN tarayıcıdaki adresle birebir aynı olmalıdır.
+Geliştirme için üretim sunucusunu durdurup `npm run dev` çalıştırın. İki kip de 127.0.0.1 üzerinde 3610 portunu kullanır. Yerel kurulumda APP_ORIGIN tarayıcıdaki adresle aynı olmalıdır.
+
+Vercel üretim ve önizleme dağıtımlarında sistem ortam değişkenlerini etkin bırakın. VERCEL=1 olduğunda API, tarayıcının HTTPS kaynağını isteğin Host alanıyla karşılaştırır. Bu dağıtımlarda APP_ORIGIN gerekmez. Yerel .env.local dosyasını Vercel'e yüklemeyin.
 
 ## Boş bir ortama kurulum
 

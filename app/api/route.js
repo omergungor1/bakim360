@@ -19,6 +19,7 @@ import {
   commit,
 } from "../../lib/store.mjs";
 import { view, mutate } from "../../lib/operations.mjs";
+import { isAllowedOrigin } from "../../lib/origin.mjs";
 import fs from "node:fs";
 import sharp from "sharp";
 const sessions = (globalThis.b360Sessions ??= new Map()),
@@ -30,10 +31,7 @@ async function handle(req) {
   check(
     !demo || ["localhost", "127.0.0.1"].includes(new URL(req.url).hostname),
   );
-  check(
-    req.headers.get("origin") === (env.APP_ORIGIN || new URL(req.url).origin),
-    "İstek kaynağı doğrulanamadı.",
-  );
+  check(isAllowedOrigin(req, env), "İstek kaynağı doğrulanamadı.");
   check(+req.headers.get("content-length") < 9000000);
   let form = req.headers.get("content-type")?.startsWith("multipart")
     ? await req.formData()
