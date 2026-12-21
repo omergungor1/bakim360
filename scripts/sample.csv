@@ -1,0 +1,3 @@
+company;id;number;asset;created;symptom;alarm;person;cause;method;work
+metal;0001;ESK-001;MB15;2022-05-11T08:00:00+03:00;Isı uyarısı;C21;Örnek Usta;Sensör;20 Değiştirildi;Sensör değiştirildi.
+boru;0002;ESK-002;MB15;2022-05-11T09:00:00+03:00;Basınç düşük;P21;Örnek Teknisyen;Conta;20 Değiştirildi;Conta yenilendi.
