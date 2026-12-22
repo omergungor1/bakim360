@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  distDir: process.env.BAKIM_TEST === "1" ? ".next/browser" : ".next",
   devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,

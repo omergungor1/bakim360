@@ -38,6 +38,45 @@ try {
   );
   await click("Giriş yap");
   await page.locator("h1").filter({ hasText: "Genel Bakış" }).waitFor();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const missing = page.getByText("Kayıt bulunamadı veya erişim yok.", {
+    exact: false,
+  });
+  let requests = 0;
+  await page.route("**/api", async (route) => {
+    const body = route.request().postDataJSON();
+    if (body.op === "Liste" && body.id) {
+      requests++;
+      await wait(550);
+    }
+    await route.continue();
+  });
+  for (const [tab, selector] of [
+    ["İş Emirleri", "tbody .code"],
+    ["Periyodik Bakım", ".panel .row"],
+  ]) {
+    await click(tab);
+    await page
+      .getByRole("heading", { name: tab, exact: true, level: 1 })
+      .waitFor();
+    const item = page.locator(selector).first();
+    const code = (await item.innerText()).split(" · ")[0].trim();
+    requests = 0;
+    await item.click();
+    await wait(100);
+    assert.equal(await missing.count(), 0, tab + " yüklenirken erişim hatası");
+    await page
+      .getByRole("status")
+      .filter({ hasText: "Kayıt yükleniyor" })
+      .waitFor();
+    await page.locator(".details h1").filter({ hasText: code }).waitFor();
+    assert.equal(requests, 1, tab + " için tek istek");
+    await page.goBack();
+    await item.waitFor();
+  }
+  await page.unroute("**/api");
+  await click("Genel Bakış");
+  await page.locator("h1").filter({ hasText: "Genel Bakış" }).waitFor();
   for (let width of [1440, 768, 390, 360]) {
     await page.setViewportSize({ width, height: 900 });
     await page.screenshot({ path: ".bakim/screen" + width + ".png" });

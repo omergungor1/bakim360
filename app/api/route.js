@@ -182,7 +182,9 @@ async function handle(req) {
       );
   }
   if (!member || member.until < Date.now()) return { login: true, demo };
-  let t = await load(member.org),
+  let t = await load(member.org, {
+      screen: x.op === "Liste" || x.op === "CSV" ? x : null,
+    }),
     p = t.people.find((a) => a.id === member.id && a.active);
   if (!p) return { login: true, demo };
   if (x.op === "Liste" || x.op === "CSV")

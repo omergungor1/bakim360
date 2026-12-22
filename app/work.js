@@ -635,7 +635,7 @@ export function Details({
     worker =
       can(me, "perform") &&
       (admin(me) || r.owner === me.id || d.helpers?.includes(me.id)),
-    back = () => go(q.tab, { id: "" }, true);
+    back = () => go(q.tab, { id: "", page: q.page }, true);
   const act = (op, a, form = false) => (
     <button
       key={op}

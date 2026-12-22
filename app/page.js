@@ -124,9 +124,9 @@ export default function App() {
       let n = ++seq.current;
       try {
         let d = await api({ ...state, op: "Liste", home: state.tab === 0 });
-        if (n === seq.current) set(d);
+        if (n === seq.current) set({ ...d, loadedQuery: state });
       } catch (e) {
-        fail(e);
+        if (n === seq.current) fail(e);
       }
     },
     [fail],
@@ -155,14 +155,19 @@ export default function App() {
     return () => window.removeEventListener("popstate", load);
   }, [refresh]);
   useEffect(() => {
-    let h = setInterval(
-      () => {
-        if (!document.hidden && !modal) refresh(q);
+    if (data?.loadedQuery !== q || modal || busy) return;
+    let polling = false;
+    const h = setInterval(
+      async () => {
+        if (document.hidden || polling) return;
+        polling = true;
+        await refresh(q);
+        polling = false;
       },
       data?.ai?.active ? 5000 : 30000,
     );
     return () => clearInterval(h);
-  }, [q, modal, refresh, data?.ai?.active]);
+  }, [q, modal, refresh, data, busy]);
   function go(t, patch = {}, keep = false) {
     let s = { ...(keep ? q : initial), tab: t, page: 0, id: "", ...patch };
     history.pushState({}, "", location.pathname + "?" + new URLSearchParams(s));
@@ -179,10 +184,12 @@ export default function App() {
   }
   async function run(x, after) {
     if (busy) return;
+    const current = seq.current;
     wait(true);
     err("");
     try {
       let v = await api(x);
+      if (current !== seq.current) return;
       if (v.login) {
         set(v);
         show(null);
@@ -325,7 +332,8 @@ export default function App() {
     busy,
     api,
   };
-  let openOrder = (id) => go(1, { id }, tab === 1);
+  let openOrder = (id) =>
+    go(1, { id, page: tab === 1 ? q.page : 0 }, tab === 1);
   let nav = (
     <>
       {tabs.slice(0, 8).map((s, i) => {
@@ -378,7 +386,10 @@ export default function App() {
                 <button
                   className="code"
                   key="code"
-                  onClick={() => openOrder(r.id)}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    openOrder(r.id);
+                  }}
                 >
                   {r.code}
                 </button>,
@@ -578,13 +589,19 @@ export default function App() {
               </button>
             </p>
           )}
-          {!allowed[tab] ? (
+          {data.loadedQuery !== q ? (
+            error ? null : (
+              <p className="loading" role="status">
+                {id ? "Kayıt yükleniyor…" : "Liste yükleniyor…"}
+              </p>
+            )
+          ) : !allowed[tab] ? (
             <p>Bu sayfaya erişim yetkiniz yok.</p>
           ) : id ? (
             detail?.id === id ? (
               <Details {...ctx} />
             ) : (
-              <button onClick={() => go(tab)}>
+              <button onClick={() => go(tab, { page: q.page }, true)}>
                 Kayıt bulunamadı veya erişim yok. Listeye dön
               </button>
             )
@@ -881,7 +898,7 @@ export default function App() {
                                         )
                                       : refresh(q),
                                   )
-                                : go(tab, { id: r.id })
+                                : go(tab, { id: r.id, page: q.page }, true)
                           }
                         >
                           <div>
