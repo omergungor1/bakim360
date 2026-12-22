@@ -172,13 +172,9 @@ dialog .primary {
   background: #ffeded;
   color: #ab2838;
 }
-.loading,
 .empty {
   padding: 50px;
   text-align: center;
-}
-.loading {
-  margin: 20vh auto;
 }
 .login {
   min-height: 100dvh;

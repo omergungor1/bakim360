@@ -28,7 +28,41 @@ try {
   let field = (n) => page.locator('[name="' + n + '"]'),
     click = (s) =>
       page.getByRole("button", { name: s, exact: true }).first().click();
+  const initial = Promise.withResolvers();
+  await page.route(
+    "**/api",
+    async (route) => {
+      await initial.promise;
+      await route.continue();
+    },
+    { times: 1 },
+  );
   await page.goto(url + "/giris/metal");
+  const splash = page
+    .getByRole("status")
+    .filter({ hasText: "Bakım 360 yükleniyor" });
+  await splash.waitFor();
+  for (const width of [1440, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.screenshot({ path: ".bakim/loader" + width + ".png" });
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+  assert.ok(
+    await splash.evaluate(
+      (el) => el.getAnimations({ subtree: true }).length > 0,
+    ),
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(
+    await splash.evaluate((el) => el.getAnimations({ subtree: true }).length),
+    0,
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  initial.resolve();
   await field("username").fill("onur");
   await field("password").fill(
     readFileSync(".bakim/hesaplar.txt", "utf8")

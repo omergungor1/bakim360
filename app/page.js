@@ -43,6 +43,7 @@ import {
   alias,
 } from "../lib/domain.mjs";
 import { Brand, Login, Modal, Field, date, time, initials } from "./ui";
+import Loader from "./Loader";
 import { Forms, Details } from "./work";
 const tabs = [
     "Genel Bakış",
@@ -227,13 +228,14 @@ export default function App() {
       },
     );
   }
+  if (!data && !error) return <Loader />;
   if (!data)
     return (
-      <div className="loading">
-        {error || "Bakım 360 yükleniyor…"}
-        {error && (
-          <button onClick={() => location.reload()}>Yeniden dene</button>
-        )}
+      <div className="grid min-h-dvh place-content-center justify-items-center gap-4 p-6">
+        <p role="alert">{error}</p>
+        <button className="primary" onClick={() => location.reload()}>
+          Yeniden dene
+        </button>
       </div>
     );
   if (data.login || entry.token)
@@ -591,9 +593,7 @@ export default function App() {
           )}
           {data.loadedQuery !== q ? (
             error ? null : (
-              <p className="loading" role="status">
-                {id ? "Kayıt yükleniyor…" : "Liste yükleniyor…"}
-              </p>
+              <Loader label={id ? "Kayıt yükleniyor…" : "Liste yükleniyor…"} />
             )
           ) : !allowed[tab] ? (
             <p>Bu sayfaya erişim yetkiniz yok.</p>

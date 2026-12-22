@@ -1,0 +1,165 @@
+.splash,
+.compact {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+  gap: 15px;
+  padding: 24px;
+}
+
+.splash {
+  min-height: 100dvh;
+  color: var(--navy);
+  background-image: radial-gradient(#b5cdd84d 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: center;
+}
+
+.name {
+  font-size: 30px;
+  letter-spacing: -1.2px;
+  line-height: 1.2;
+  font-weight: 750;
+}
+
+.name span {
+  color: var(--teal);
+}
+
+.bot {
+  width: min(214px, 65vw, 48dvh);
+  height: auto;
+}
+
+.compact {
+  min-height: max(260px, 64dvh);
+  gap: 10px;
+  animation: appear 0.18s 0.12s backwards;
+}
+.compact p {
+  font-weight: 550;
+}
+.compact .bot {
+  width: 140px;
+}
+.compact .meter {
+  width: 88px;
+}
+
+.meter {
+  width: 122px;
+  height: 4px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #d5e4e8;
+}
+.meter span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: #099d90;
+  transform: translateX(75%);
+  animation: glide 1.4s ease-in-out infinite alternate;
+}
+
+.float {
+  animation: hoverBot 2.8s ease-in-out infinite;
+}
+.head {
+  transform-origin: 120px 108px;
+  animation: tilt 2.8s ease-in-out infinite;
+}
+.tool {
+  transform-origin: 160px 124px;
+  animation: salute 2.8s ease-in-out infinite;
+}
+.shadow {
+  transform-origin: 120px 181px;
+  animation: shade 2.8s ease-in-out infinite;
+}
+.eyes {
+  transform-origin: 120px 76px;
+  animation: blink 2.8s ease-in-out infinite;
+}
+.glints {
+  animation: twinkle 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes glide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(150%);
+  }
+}
+@keyframes hoverBot {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes tilt {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  48%,
+  65% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes salute {
+  0%,
+  75%,
+  100% {
+    transform: rotate(5deg);
+  }
+  29%,
+  57% {
+    transform: rotate(-7deg);
+  }
+  43% {
+    transform: rotate(1deg);
+  }
+}
+@keyframes shade {
+  50% {
+    transform: scaleX(0.76);
+    opacity: 0.55;
+  }
+}
+@keyframes blink {
+  0%,
+  66%,
+  74%,
+  100% {
+    transform: scaleY(1);
+  }
+  70% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compact,
+  .meter span,
+  .bot *,
+  .bot {
+    animation: none;
+  }
+}
